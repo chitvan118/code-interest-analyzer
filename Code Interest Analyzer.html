@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Interest Analyzer</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;font-family:'Poppins',sans-serif}
+
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(-45deg,#6a11cb,#2575fc,#ff4d6d,#00c9a7);
+background-size:400% 400%;
+animation:bg 12s ease infinite;
+color:white;
+}
+@keyframes bg{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+.container{
+width:90%;
+max-width:720px;
+text-align:center;
+}
+
+.card{
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(18px);
+padding:30px;
+border-radius:20px;
+box-shadow:0 10px 40px rgba(0,0,0,0.3);
+animation:fade 0.5s ease;
+}
+@keyframes fade{from{opacity:0;transform:translateY(20px)}to{opacity:1}}
+
+h1{margin-top:0;font-weight:700}
+
+button{
+background:white;
+color:#333;
+border:none;
+padding:14px 28px;
+border-radius:12px;
+font-size:16px;
+cursor:pointer;
+margin-top:20px;
+transition:0.3s;
+}
+button:hover{
+transform:scale(1.08);
+background:#111;
+color:white;
+}
+
+.option{
+background:rgba(255,255,255,0.25);
+margin:12px 0;
+padding:14px;
+border-radius:12px;
+cursor:pointer;
+transition:0.3s;
+}
+.option:hover{
+transform:scale(1.03);
+background:white;
+color:black;
+}
+.selected{
+background:white !important;
+color:black;
+transform:scale(1.05);
+}
+
+.progress{
+height:14px;
+background:rgba(255,255,255,0.2);
+border-radius:20px;
+overflow:hidden;
+margin-top:20px;
+}
+.bar{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#00f5a0,#00d9f5);
+}
+
+.resultBox{
+font-size:22px;
+margin-top:15px;
+font-weight:500;
+}
+
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div id="start" class="card">
+<h1>💡 Code Interest Analyzer</h1>
+<p>Find which programming language matches your thinking style</p>
+<button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<div id="quiz" class="card hidden">
+<h2 id="question"></h2>
+<div id="options"></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p id="progressText"></p>
+<button onclick="nextQuestion()">Next</button>
+</div>
+
+<div id="result" class="card hidden">
+<h1>Your Coding Personality</h1>
+<div class="resultBox" id="primary"></div>
+<div class="resultBox" id="secondary"></div>
+<button onclick="restart()">Try Again</button>
+</div>
+
+</div>
+
+<script>
+const questions=[
+{q:"Which project excites you?",o:["AI chatbot","Android app","Website UI","Game engine"],c:["python","java","js","cpp"]},
+{q:"You enjoy:",o:["Predictions","Apps","Design","Speed"],c:["python","java","js","cpp"]},
+{q:"Pick topic:",o:["Machine learning","Backend systems","Frontend design","Memory optimization"],c:["python","java","js","cpp"]},
+{q:"You prefer:",o:["Automation","Architecture","Creativity","Logic"],c:["python","java","js","cpp"]},
+{q:"Favorite work:",o:["Data analysis","Enterprise software","Interactive pages","Algorithms"],c:["python","java","js","cpp"]},
+{q:"Dream job:",o:["AI Engineer","Software Dev","Web Dev","Game Dev"],c:["python","java","js","cpp"]},
+{q:"Your mindset:",o:["Analytical","Structured","Creative","Competitive"],c:["python","java","js","cpp"]},
+{q:"Choose subject:",o:["Statistics","OOP","Design","DSA"],c:["python","java","js","cpp"]},
+{q:"Best output:",o:["Smart system","App","Website","Engine"],c:["python","java","js","cpp"]},
+{q:"You like learning:",o:["Models","Frameworks","Animations","Pointers"],c:["python","java","js","cpp"]}
+];
+
+let index=0;
+let selected=null;
+let score={python:0,java:0,js:0,cpp:0};
+
+function startQuiz(){
+start.classList.add("hidden");
+quiz.classList.remove("hidden");
+loadQuestion();
+}
+
+function loadQuestion(){
+selected=null;
+let q=questions[index];
+question.innerText=`Q${index+1}. ${q.q}`;
+
+options.innerHTML="";
+q.o.forEach((opt,i)=>{
+let div=document.createElement("div");
+div.className="option";
+div.innerText=opt;
+div.onclick=()=>{
+document.querySelectorAll(".option").forEach(o=>o.classList.remove("selected"));
+div.classList.add("selected");
+selected=q.c[i];
+}
+options.appendChild(div);
+});
+
+bar.style.width=(index/questions.length*100)+"%";
+progressText.innerText=`${index+1} / ${questions.length}`;
+}
+
+function nextQuestion(){
+if(!selected){alert("Please choose an option");return;}
+score[selected]++;
+index++;
+if(index<questions.length) loadQuestion();
+else showResult();
+}
+
+function showResult(){
+quiz.classList.add("hidden");
+result.classList.remove("hidden");
+
+let sorted=Object.entries(score).sort((a,b)=>b[1]-a[1]);
+primary.innerText="Primary Interest: "+sorted[0][0].toUpperCase();
+secondary.innerText="Secondary Interest: "+sorted[1][0].toUpperCase();
+}
+
+function restart(){location.reload();}
+</script>
+
+</body>
+</html>
